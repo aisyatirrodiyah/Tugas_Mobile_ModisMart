@@ -953,6 +953,9 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
                               Checkbox(
                                 value: item.isSelected,
                                 activeColor: const Color(0xFFEE4D2D),
+                                materialTapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                                visualDensity: VisualDensity.compact,
                                 onChanged: (v) {
                                   setModalState(
                                       () => item.isSelected = v ?? false);
@@ -961,13 +964,13 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
                                 child: SizedBox(
-                                  width: 48,
-                                  height: 48,
+                                  width: 46,
+                                  height: 46,
                                   child: buildProductVisual(item.product,
                                       iconSize: 22),
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -982,39 +985,77 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
                                     ),
                                     Text(
                                       'Varian: ${item.selectedSize} • ${formatRupiah(item.product.price)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                           color: Color(0xFFEE4D2D),
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w600),
                                     ),
+                                    const SizedBox(height: 2),
+                                    Row(
+                                      children: [
+                                        IconButton(
+                                          constraints: const BoxConstraints(
+                                              minWidth: 28, minHeight: 28),
+                                          padding: EdgeInsets.zero,
+                                          visualDensity: VisualDensity.compact,
+                                          tooltip: 'Kurangi jumlah',
+                                          icon: const Icon(
+                                              Icons.remove_circle_outline,
+                                              size: 19),
+                                          onPressed: () {
+                                            setModalState(() {
+                                              if (item.qty > 1) {
+                                                item.qty--;
+                                              } else {
+                                                _cart.removeAt(idx);
+                                              }
+                                            });
+                                            setState(() {});
+                                          },
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6),
+                                          child: Text('${item.qty}',
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13)),
+                                        ),
+                                        IconButton(
+                                          constraints: const BoxConstraints(
+                                              minWidth: 28, minHeight: 28),
+                                          padding: EdgeInsets.zero,
+                                          visualDensity: VisualDensity.compact,
+                                          tooltip: 'Tambah jumlah',
+                                          icon: const Icon(
+                                              Icons.add_circle_outline,
+                                              size: 19),
+                                          onPressed: () {
+                                            if (item.qty < item.product.stock) {
+                                              setModalState(() => item.qty++);
+                                              setState(() {});
+                                            }
+                                          },
+                                        ),
+                                      ],
+                                    ),
                                   ],
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.remove_circle_outline,
-                                    size: 20),
+                                tooltip: 'Hapus item',
+                                constraints: const BoxConstraints(
+                                    minWidth: 32, minHeight: 32),
+                                padding: EdgeInsets.zero,
+                                icon: Icon(Icons.delete_outline,
+                                    color: Colors.red.shade400, size: 20),
                                 onPressed: () {
                                   setModalState(() {
-                                    if (item.qty > 1) {
-                                      item.qty--;
-                                    } else {
-                                      _cart.removeAt(idx);
-                                    }
+                                    _cart.removeAt(idx);
                                   });
                                   setState(() {});
-                                },
-                              ),
-                              Text('${item.qty}',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold)),
-                              IconButton(
-                                icon: const Icon(Icons.add_circle_outline,
-                                    size: 20),
-                                onPressed: () {
-                                  if (item.qty < item.product.stock) {
-                                    setModalState(() => item.qty++);
-                                    setState(() {});
-                                  }
                                 },
                               ),
                             ],
@@ -1477,16 +1518,22 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
               child: const Icon(Icons.shopping_bag_rounded,
                   color: Color(0xFFEE4D2D), size: 20),
             ),
-            const SizedBox(width: 10),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('ModisMart',
-                    style:
-                        TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
-                Text('Fashion & Accessories',
-                    style: TextStyle(fontSize: 10, color: Colors.white70)),
-              ],
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('ModisMart',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+                  Text('Fashion & Accessories',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 10, color: Colors.white70)),
+                ],
+              ),
             ),
           ],
         ),

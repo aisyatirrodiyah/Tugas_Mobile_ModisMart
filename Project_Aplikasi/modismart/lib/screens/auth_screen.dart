@@ -91,6 +91,86 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  void _openForgotPasswordDialog() {
+    final userCtrl = TextEditingController(text: _userCtrl.text.trim());
+    final newPassCtrl = TextEditingController();
+    final confirmPassCtrl = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reset Password'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: userCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Username Akun',
+                prefixIcon: Icon(Icons.person_outline),
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: newPassCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Password Baru',
+                prefixIcon: Icon(Icons.lock_reset),
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: confirmPassCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Konfirmasi Password Baru',
+                prefixIcon: Icon(Icons.lock_outline),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final uname = userCtrl.text.trim().toLowerCase();
+              final newPass = newPassCtrl.text.trim();
+              final confPass = confirmPassCtrl.text.trim();
+              final targetUser = AppDataStore.users[uname];
+
+              if (uname.isEmpty || newPass.isEmpty) {
+                _showSnack('Username dan password baru wajib diisi!',
+                    isError: true);
+                return;
+              }
+              if (targetUser == null) {
+                _showSnack('Username tidak ditemukan!', isError: true);
+                return;
+              }
+              if (newPass != confPass) {
+                _showSnack('Konfirmasi password tidak cocok!', isError: true);
+                return;
+              }
+              targetUser.password = newPass;
+              Navigator.pop(ctx);
+              _showSnack(
+                  'Password akun @$uname berhasil diperbarui! Silakan login.');
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEE4D2D),
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Simpan Password'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.of(context).size.width > 820;
@@ -110,7 +190,7 @@ class _AuthScreenState extends State<AuthScreen> {
         ),
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(isWide ? 24 : 16),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 960),
               child: Row(
@@ -185,16 +265,17 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ),
                   ],
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: Card(
-                      elevation: 16,
-                      shadowColor: Colors.black38,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(30),
+                  Flexible(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 420),
+                      child: Card(
+                        elevation: 16,
+                        shadowColor: Colors.black38,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.all(isWide ? 30 : 22),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -373,7 +454,24 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 20),
+                            if (isLoginMode)
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: _openForgotPasswordDialog,
+                                  child: const Text(
+                                    'Lupa Password?',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFFEE4D2D),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else
+                              const SizedBox(height: 16),
+                            const SizedBox(height: 4),
                             SizedBox(
                               width: double.infinity,
                               height: 50,
@@ -435,6 +533,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                       ),
                     ),
+                  ),
                   ),
                 ],
               ),

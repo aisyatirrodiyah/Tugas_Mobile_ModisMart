@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'screens/auth_screen.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
   runApp(const ModisMartApp());
 }
 
 class ModisMartApp extends StatelessWidget {
-  const ModisMartApp({super.key});
+  final bool skipSplash;
+  const ModisMartApp({super.key, this.skipSplash = false});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +25,7 @@ class ModisMartApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFF4F5F7),
         fontFamily: 'Roboto',
       ),
-      home: const AuthScreen(),
+      home: skipSplash ? const AuthScreen() : const SplashScreen(),
     );
   }
 }

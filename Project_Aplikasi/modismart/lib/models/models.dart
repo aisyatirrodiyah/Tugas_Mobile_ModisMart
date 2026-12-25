@@ -160,7 +160,7 @@ class ChatMessage {
 class AppUser {
   final String username;
   String name;
-  final String password;
+  String password;
   String address;
   String phone;
 
